@@ -28,3 +28,38 @@ jobs:
           name: Command-Centre-win-x64
           path: publish/
           if-no-files-found: error
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Command-Centre-win-x64
+          path: win
+      - name: Package and attach files to the matching draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          trap 'echo "::error::Release step failed at line $LINENO"' ERR
+          test "$(gh release view v3.0.0 --json isDraft,targetCommitish --jq 'select(.isDraft).targetCommitish')" = "$GITHUB_SHA"
+          sudo apt-get update
+          sudo apt-get install -y rpm
+          mkdir -p SOURCES deb/DEBIAN dist
+          cp LICENSE README.md centre.py packaging/{command-centre.desktop,install.sh} SOURCES/
+          cp packaging/control deb/DEBIAN/
+          bash packaging/install.sh deb SOURCES
+          dpkg-deb --root-owner-group -b deb dist/
+          rpmbuild --define "_topdir $PWD" -ba packaging/centre.spec
+          cp RPMS/noarch/*.rpm SRPMS/*.rpm dist/
+          rpmkeys -K dist/*.rpm
+          test -s win/Centre.exe
+          cp LICENSE README.md win/
+          (cd win && zip -qr ../dist/Command-Centre-3.0.0-win-x64.zip .)
+          cd dist
+          sha256sum *.zip *.rpm *.deb > SHA256SUMS
+          gh release upload v3.0.0 ./*

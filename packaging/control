@@ -1,0 +1,6 @@
+Package: command-centre
+Version: 3.0.0
+Architecture: all
+Maintainer: dgarland261-byte <dgarland261-byte@users.noreply.github.com>
+Depends: python3 (>= 3.10), python3-tk, bash, procps, coreutils
+Description: Local Command Centre desktop dashboard and Bash runner

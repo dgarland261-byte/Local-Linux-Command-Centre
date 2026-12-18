@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Local Command Centre
+Type=Application
+Exec=/usr/bin/command-centre
+Icon=utilities-terminal
+Categories=System;Utility;
+Terminal=false
