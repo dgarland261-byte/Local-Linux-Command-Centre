@@ -1,0 +1,74 @@
+<Window x:Class="Centre.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Local Command Centre">
+ <Grid Background="#10131C" Padding="26" RowSpacing="18">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="*"/>
+   <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+  <Grid>
+   <TextBlock FontSize="26" FontWeight="SemiBold"><Run Foreground="#64ECC1">&gt;_  </Run>Command Centre</TextBlock>
+   <TextBlock x:Name="HostLabel" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#64ECC1"/>
+  </Grid>
+  <Grid Grid.Row="1" ColumnSpacing="12">
+   <Grid.ColumnDefinitions>
+    <ColumnDefinition/><ColumnDefinition/><ColumnDefinition/>
+   </Grid.ColumnDefinitions>
+   <StackPanel Grid.Column="0" Background="#1C2231" CornerRadius="10" Padding="18" Spacing="12">
+    <Grid>
+     <TextBlock Text="CPU" VerticalAlignment="Center"/>
+     <TextBlock x:Name="CpuValue" HorizontalAlignment="Right" FontSize="21" Foreground="#64ECC1"/>
+    </Grid>
+    <ProgressBar x:Name="Cpu" Foreground="#64ECC1"/>
+   </StackPanel>
+   <StackPanel Grid.Column="1" Background="#1C2231" CornerRadius="10" Padding="18" Spacing="12">
+    <Grid>
+     <TextBlock Text="Memory" VerticalAlignment="Center"/>
+     <TextBlock x:Name="MemoryValue" HorizontalAlignment="Right" FontSize="21" Foreground="#A99AFF"/>
+    </Grid>
+    <ProgressBar x:Name="Memory" Foreground="#A99AFF"/>
+   </StackPanel>
+   <StackPanel Grid.Column="2" Background="#1C2231" CornerRadius="10" Padding="18" Spacing="12">
+    <Grid>
+     <TextBlock Text="System disk" VerticalAlignment="Center"/>
+     <TextBlock x:Name="DiskValue" HorizontalAlignment="Right" FontSize="21" Foreground="#FFBA78"/>
+    </Grid>
+    <ProgressBar x:Name="Disk" Foreground="#FFBA78"/>
+   </StackPanel>
+  </Grid>
+  <ScrollViewer Grid.Row="2" HorizontalScrollMode="Enabled" HorizontalScrollBarVisibility="Auto" VerticalScrollMode="Disabled">
+   <StackPanel Orientation="Horizontal" Spacing="10">
+    <TextBlock Text="QUICK COMMANDS" Foreground="#ABB7CF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+    <Button Content="System" Tag="Get-CimInstance Win32_OperatingSystem | Select Caption, Version, OSArchitecture" Click="Preset"/>
+    <Button Content="Processes" Tag="Get-Process | Sort CPU -Descending | Select -First 10 Name, Id, CPU" Click="Preset"/>
+    <Button Content="Storage" Tag="Get-PSDrive -PSProvider FileSystem" Click="Preset"/>
+    <Button Content="Files" Tag="Get-ChildItem" Click="Preset"/>
+    <Button Content="Uptime" Tag="(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime" Click="Preset"/>
+   </StackPanel>
+  </ScrollViewer>
+  <Grid Grid.Row="3" ColumnSpacing="12">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <StackPanel Orientation="Horizontal" Spacing="16">
+    <TextBlock Text="PowerShell" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    <TextBlock x:Name="Status" Text="Ready" Foreground="#64ECC1" VerticalAlignment="Center"/>
+   </StackPanel>
+   <Button Grid.Column="1" HorizontalAlignment="Right" Click="Choose">
+    <TextBlock x:Name="Folder" TextTrimming="CharacterEllipsis"/>
+   </Button>
+   <Button Grid.Column="2" Content="Clear" Click="Clear"/>
+  </Grid>
+  <ScrollViewer Grid.Row="4" x:Name="Log" Background="#090D15" Padding="18" CornerRadius="8">
+   <TextBlock x:Name="Output" FontFamily="Consolas" FontSize="16" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+    Text="Choose a quick command or type below.  ↑ ↓  browse session history."/>
+  </ScrollViewer>
+  <Grid Grid.Row="5" ColumnSpacing="12">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <TextBox x:Name="Input" FontFamily="Consolas" FontSize="16" PlaceholderText="Enter a PowerShell command" KeyDown="HandleKey"/>
+   <Button Grid.Column="1" x:Name="ActionButton" Background="#64ECC1" Foreground="#090D15" Content="Run  ↵" Width="90" Click="Toggle"/>
+  </Grid>
+ </Grid>
+</Window>
