@@ -16,7 +16,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - run: dotnet publish windows/Centre.csproj -c Release -p:Platform=x64 -o publish
+      - run: |
+          dotnet publish windows/Centre.csproj -c Release -p:Platform=x64 -o publish 2>&1 | Tee-Object -Variable buildLog
+          if ($LASTEXITCODE -ne 0) {
+            $buildLog | Select-Object -Last 12 | ForEach-Object { Write-Host "::error::$_" }
+            exit 1
+          }
+          if (!(Test-Path publish/Centre.exe)) { throw "Missing executable" }
       - uses: actions/upload-artifact@v4
         with:
           name: Command-Centre-win-x64
